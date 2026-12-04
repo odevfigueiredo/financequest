@@ -1,0 +1,11 @@
+import assert from "node:assert/strict";
+import { normalizeText, parseCurrencyInput, getLevelState, getHistorySummary, buildCsv } from "../src/mobileGameLogic.js";
+assert.equal(normalizeText("  APLICAÇÃO   RÁPIDA "), "aplicacao rapida");
+assert.equal(parseCurrencyInput("R$ 1.234,56"), 1234.56);
+assert.equal(parseCurrencyInput("invalid"), 0);
+assert.equal(getLevelState(0).level, 1);
+assert.equal(getLevelState(140).level, 2);
+assert.equal(getHistorySummary([]).totalAmount, 0);
+assert.equal(getHistorySummary([{ amount: 10, typeKey: "example", category: "test" }, { amount: 15, typeKey: "example", category: "test" }]).totalAmount, 25);
+assert.match(buildCsv([]), /"valor_brl"/);
+console.log("FinanceQuest deterministic logic smoke checks passed");
