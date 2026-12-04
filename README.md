@@ -13,6 +13,8 @@
   </p>
 </div>
 
+[![Logic smoke checks](https://github.com/odevfigueiredo/financequest/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/odevfigueiredo/financequest/actions/workflows/ci.yml)
+
 ---
 
 ## 🎮 Sobre
