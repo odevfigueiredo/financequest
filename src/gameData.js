@@ -211,19 +211,34 @@ export const SOURCE_REFERENCES = [
     url: 'https://www.gov.br/investidor/pt-br',
   },
   {
-    label: 'ANBIMA Como Investir',
-    focus: 'Conceitos, fundos, ETFs, risco e custos em linguagem educativa.',
-    url: 'https://comoinvestir.anbima.com.br/',
+    label: 'ANBIMA • Como Investir em Você',
+    focus: 'Curso sobre hábitos, planejamento e investimentos para universitários.',
+    url: 'https://comoinvestiremvoce.anbima.com.br/pagina-inicial?id=547',
   },
   {
-    label: 'Tesouro Direto',
+    label: 'CVM • Títulos públicos',
     focus: 'Tesouro Selic, Tesouro IPCA+, resgate antecipado e marcação a mercado.',
-    url: 'https://www.tesourodireto.com.br/',
+    url: 'https://www.gov.br/investidor/pt-br/investir/tipos-de-investimentos/titulos-publicos',
   },
   {
-    label: 'FGC',
+    label: 'Banco Central • Fundos garantidores',
     focus: 'Cobertura de CDB, LCI/LCA e limites de garantia.',
-    url: 'https://www.fgc.org.br/sobre-garantia-fgc',
+    url: 'https://www.bcb.gov.br/estabilidadefinanceira/Fundosgarantidores',
+  },
+  {
+    label: 'CVM • Títulos bancários',
+    focus: 'CDB, LCI e LCA. Compare prazos e risco de crédito.',
+    url: 'https://www.gov.br/investidor/pt-br/investir/tipos-de-investimentos/titulos-bancarios',
+  },
+  {
+    label: 'CVM • Fundos imobiliários',
+    focus: 'Composição e riscos dos FIIs.',
+    url: 'https://www.gov.br/investidor/pt-br/investir/tipos-de-investimentos/fundos-de-investimentos-imobiliarios-fii',
+  },
+  {
+    label: 'CVM • BDRs',
+    focus: 'Recibos negociados no Brasil e ativos no exterior.',
+    url: 'https://www.gov.br/investidor/pt-br/investir/tipos-de-investimentos/brazilian-depositary-receipts-bdrs',
   },
   {
     label: 'Banco Central',
@@ -241,13 +256,13 @@ export const INVESTMENT_GUIDE = {
     guarantee: 'Título público federal; não usa FGC.',
     costs: 'Pode ter IR regressivo e taxa de custódia conforme regras do Tesouro.',
     summary:
-      'É a opção mais simples para começar em títulos públicos e costuma oscilar menos em caso de venda antecipada.',
+      'A remuneração varia com a Selic. O preço costuma oscilar menos do que o de títulos prefixados longos, mas pode cair.',
     risks: [
       'Ainda existe risco soberano, mesmo sendo baixo no contexto brasileiro.',
       'A rentabilidade acompanha juros básicos e pode não ser a melhor para objetivos longos.',
       'Impostos e taxas reduzem o rendimento líquido.',
     ],
-    checklist: ['Comparar com CDI e taxa líquida', 'Confirmar prazo de resgate', 'Usar para reserva antes de buscar risco maior'],
+    checklist: ['Comparar com CDI e taxa líquida', 'Confirmar prazo de resgate', 'Verificar horários e disponibilidade para emergências'],
   },
   'tesouro-ipca': {
     riskLevel: 'Médio',
@@ -284,10 +299,10 @@ export const INVESTMENT_GUIDE = {
   'lci-lca': {
     riskLevel: 'Baixo a médio',
     riskTone: 'medium',
-    objective: 'Renda fixa isenta de IR para pessoa física, com foco em prazos definidos.',
+    objective: 'Renda fixa bancária para quem pode manter o dinheiro pelo prazo previsto.',
     liquidity: 'Costuma ter carência e pode não servir para dinheiro de emergência.',
     guarantee: 'Pode ter cobertura do FGC dentro dos limites vigentes.',
-    costs: 'Isenção de IR para pessoa física, mas a taxa deve ser comparada com CDB líquido.',
+    costs: 'Confira a regra de isenção de IR para pessoa física na data da aplicação. Compare o ganho líquido em prazos iguais.',
     summary:
       'LCI e LCA são letras de crédito ligadas ao mercado imobiliário ou ao agronegócio.',
     risks: [
@@ -327,7 +342,7 @@ export const INVESTMENT_GUIDE = {
       'Empresa pode piorar resultados, governança ou endividamento.',
       'Concentrar em poucas ações aumenta o risco específico.',
     ],
-    checklist: ['Ler fundamentos básicos', 'Diversificar setores', 'Investir com horizonte maior'],
+    checklist: ['Ler fundamentos básicos', 'Diversificar setores', 'Estimar o prazo e a perda que você suportaria'],
   },
   etf: {
     riskLevel: 'Médio a alto',
@@ -442,7 +457,7 @@ export const ITEM_LIBRARY = [
     icon: 'shield-half-full',
     bonusLabel: '+4% XP e +2% item',
     flavor: 'Mantém recursos acessíveis quando a vida exige resposta rápida.',
-    lore: 'Liquidez evita vender investimentos ruins no pior momento.',
+    lore: 'Dinheiro de fácil acesso pode evitar que você precise vender outro investimento em um momento ruim.',
   },
   {
     id: 'armadura-cdb-comparado',
@@ -625,7 +640,7 @@ export const QUESTS = [
   {
     id: 'primeiro-aporte',
     title: 'Primeiro Registro',
-    description: 'Registre o primeiro investimento e receba um item educativo inicial.',
+    description: 'Registre seu primeiro aporte fictício na carteira de treino.',
     target: 1,
     metric: 'historyCount',
     reward: 'Libera o inventário e o primeiro conceito.',
@@ -633,7 +648,7 @@ export const QUESTS = [
   {
     id: 'reserva-emergencia',
     title: 'Reserva em Formação',
-    description: 'Registre pelo menos R$ 1.000,00 em renda fixa.',
+    description: 'Simule R$ 1.000 em renda fixa na carteira de treino.',
     target: 1000,
     metric: 'fixedIncomeAmount',
     reward: 'Aumenta domínio da Ordem da Reserva Estável.',

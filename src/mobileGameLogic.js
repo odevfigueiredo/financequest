@@ -92,12 +92,12 @@ function inferDecimalSeparator(value = '') {
 
   if (lastComma >= 0) {
     const decimals = raw.length - lastComma - 1;
-    return decimals === 2 ? ',' : '.';
+    return decimals === 1 || decimals === 2 ? ',' : '.';
   }
 
   if (lastDot >= 0) {
     const decimals = raw.length - lastDot - 1;
-    return decimals === 2 ? '.' : ',';
+    return decimals === 1 || decimals === 2 ? '.' : ',';
   }
 
   return ',';
@@ -116,7 +116,7 @@ export function parseCurrencyInput(rawValue = '') {
       : source.replace(/,/g, '');
   const parsed = Number(normalized);
 
-  return Number.isFinite(parsed) ? Math.abs(parsed) : 0;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
 }
 
 function detectCurrency(rawText = '', fallback = 'BRL') {
@@ -214,8 +214,8 @@ export function analyzeOcrText(rawText = '') {
     matchedKeywords: classification.matchedKeywords,
     summary:
       amount > 0
-        ? `OCR identificou ${typeConfig.title} no valor de ${formatCurrency(amount, currency)}.`
-        : 'OCR não encontrou valor confiável. Confira o comprovante ou digite a quantia manualmente.',
+        ? `O texto indica ${typeConfig.title} no valor de ${formatCurrency(amount, currency)}.`
+        : 'Confira o texto ou digite a quantia manualmente.',
   };
 }
 
@@ -813,7 +813,7 @@ function findSlotForItem(item, equipment = {}) {
 export function equipItem(state, itemId) {
   const item = ITEM_MAP[itemId];
   const slotKey = findSlotForItem(item, state.equipment);
-  if (!item || !slotKey) {
+  if (!item || !slotKey || !state.inventory.includes(itemId)) {
     return state;
   }
 

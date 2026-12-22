@@ -60,3 +60,10 @@ test-results/
 *.sln
 *.sw?
 
+*.keystore
+*.apk
+*.apks
+*.aab
+*.idsig
+*.dpapi
+/release/

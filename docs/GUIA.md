@@ -1,166 +1,46 @@
-# Finance Quest · Guia técnico
+# Guia técnico
 
-[← Apresentação](../README.md) · [English](GUIDE.md)
+[Início](../README.md) · [English](GUIDE.md) · [Google Play](PUBLICACAO.md) · [Identidade visual](ARTE.md)
 
-[Como Começar](#como-começar) · [Testes e QA](#testes-e-qa) · [Fontes Educativas](#fontes-educativas) · [Galeria](#galeria)
+## Ambiente e testes
 
-## Sobre
+O app usa Expo SDK 55, React Native 0.83, React 19 e Node.js 22. A versão nativa precisa do JDK 17, SDK Android 36, Build Tools 36.0.0, NDK 27.1.12297006 e CMake 3.22.1. No Windows, use um caminho curto e sem espaços para o projeto que compilará o código C++.
 
-**Finance Quest** é um app educacional gamificado que transforma investimentos e organização financeira em uma jornada prática de aprendizado com missões, XP, itens, raridades e sistema de evolução.
-
-O projeto ajuda o usuário a registrar aportes, comparar classes de investimento, revisar riscos e acompanhar a própria evolução financeira com uma experiência mobile inspirada em RPG.
-
-> Conteúdo educativo. O app não recomenda compra, venda ou manutenção de nenhum investimento.
-
-<div align="center">
-  <img src="../screenshots/mobile/02-inicio.png" width="260" alt="Tela inicial mobile do Finance Quest" />
-  <br>
-  <sub>Painel inicial como ponto de entrada visual da jornada financeira.</sub>
-</div>
-
-## Funcionalidades
-
-- Criação de perfil com trilhas de aprendizagem
-- Registro educativo de aportes com quantia, moeda, categoria e opção pré-definida
-- Guias para Tesouro Selic, Tesouro IPCA+, CDB, LCI/LCA, FII, Ação, ETF, BDR e Previdência
-- Explicações sobre objetivo, liquidez, garantia, custos, riscos e checklist antes de investir
-- OCR assistido para interpretar textos de comprovantes e sugerir tipo, valor e confiança
-- Sistema de XP, nível, poder total, missões e conquistas
-- Itens colecionáveis com raridades, equipamentos e multiplicadores
-- Arsenal financeiro com elmo, ombreiras, armadura, luvas, amuleto, lâmina, grimório, botas e anéis
-- Perfil com gráficos de evolução acumulada, aportes mensais, alocação, risco, concentração e diversificação
-- Exportação CSV do histórico validado
-- Persistência local no navegador via `localStorage`
-
-## Tecnologias
-
-React Native, Expo, React, JavaScript, Playwright, localStorage.
-
-## Telas
-
-```txt
-Mobile
-├── Criação de Perfil
-├── Início
-├── Aprender
-├── Validação
-├── Itens
-└── Perfil
-```
-
-## Estrutura do Projeto
-
-```txt
-financequest/
-├── assets/
-│   ├── audio/
-│   ├── icon.png
-│   └── splash-icon.png
-├── screenshots/
-│   └── mobile/
-├── scripts/
-│   ├── capture-mobile-screenshots.mjs
-│   ├── logic-smoke.mjs
-│   └── serve-dist.mjs
-├── src/
-│   ├── gameData.js
-│   ├── mobileApp.js
-│   └── mobileGameLogic.js
-├── App.js
-├── app.json
-└── README.md
-```
-
-## Como Começar
-
-Siga os passos abaixo para rodar o projeto localmente.
-
-### 1. Clone o repositório e instale as dependências
-```bash
-git clone https://github.com/odevfigueiredo/financequest.git
-cd financequest
-npm install
-```
-
-### 2. Rode o app no navegador
-```bash
+```sh
+npm ci
+npm test
+npx expo-doctor
+npx expo install --check
+npm run build:web
+npx playwright install chromium --only-shell
+npm run test:ui
 npm run web
 ```
 
-### 3. Gere uma versão estática
-```bash
-npx expo export --platform web --output-dir dist-check --clear
-npm run preview:dist
+O teste de interface cria um servidor temporário em localhost para a pasta dist. Ele abre o Chromium em 320 × 640, 390 × 844 e 1280 × 860 e exercita lições, retorno após erro, simulação, registro, download de CSV, perfil, recuperação de estado, reinício e a indisponibilidade da loja na web. Use `npm run screenshots:mobile` para atualizar a galeria web em alta densidade. As imagens de Android para a ficha ficam em [play](../play).
+
+## Como funciona
+
+- [lessons.js](../src/lessons.js) organiza os 16 exercícios, os textos de retorno e as leituras. Identificadores persistidos devem permanecer estáveis.
+- [journey.js](../src/journey.js) migra o estado anterior, reconhece dias locais, atribui 30 XP por lição inédita e calcula metas de estudo. Dias consecutivos contam respostas corretas, inclusive revisões. O cadastro inicial é opcional.
+- [gameData.js](../src/gameData.js) e [mobileGameLogic.js](../src/mobileGameLogic.js) contêm guias, análise de texto fictício, equipamentos, missões, relatórios e CSV. A carteira usa a cotação hipotética informada para converter dólares. Os valores não alteram bônus.
+- [Practice.js](../src/Practice.js) oferece juros compostos, meta sem rendimento, comparação nominal de parcelas e carteira. A taxa mensal equivalente a uma taxa anual efetiva é calculada por `(1 + taxaAnual/100) ** (1/12) - 1`. Os aportes são no fim do mês. Não há cotações ao vivo.
+- [mobileApp.js](../src/mobileApp.js) controla a navegação, o botão Voltar e a persistência pelo AsyncStorage. A chave `finance-quest-state-v4` preserva o armazenamento web no mesmo domínio. Não existe sincronização entre aparelhos ou entre web e Android.
+- [support.js](../src/support.js) e [useStore.android.js](../src/useStore.android.js) tratam os produtos de compra única da Google Play, o estado pendente, o consumo e a entrega local. O módulo é nativo. O Expo Go não executa o fluxo de compra.
+- [ui.js](../src/ui.js) usa o driver nativo de Animated para transformações e opacidade. O ajuste de movimento do sistema e o do app desativam os efeitos. Não há garantia de taxa de quadros por aparelho.
+
+## Desempenho no Android
+
+Na versão release, deixe a tela inicial em primeiro plano após a abertura e meça com o emulador ou aparelho de teste ocioso. Troque SERIAL pelo identificador retornado por `adb devices`.
+
+```sh
+adb -s SERIAL shell dumpsys gfxinfo br.com.figueiredomotion.financequest reset
+# Aguarde pelo menos 10 segundos com a capa animada.
+adb -s SERIAL shell dumpsys gfxinfo br.com.figueiredomotion.financequest framestats | node scripts/frame-report.mjs
 ```
 
-## Testes e QA
+O relatório calcula a cadência pelos intervalos de IntendedVsync na janela disponível. Ele não mede a apresentação física de cada quadro. Faça também um teste de rolagem e transições em um celular real. Uma tela parada ou a redução de movimento invalidam essa métrica.
 
-```bash
-npm run test:logic
-npm run screenshots:mobile
-```
+## Referências
 
-O smoke test cobre parsing de moeda, análise OCR/guiada, guias educativos, drops, equipamentos, níveis, missões, CSV, migração de estado e analytics do perfil.
-
-As capturas mobile são geradas em viewport Android `393x852` com `deviceScaleFactor: 3`, resultando em imagens `1179x2556`.
-
-## Fontes Educativas
-
-As explicações foram organizadas a partir de referências brasileiras e materiais públicos de educação financeira:
-
-- [CVM / Portal do Investidor](https://www.gov.br/investidor/pt-br)
-- [ANBIMA Como Investir](https://comoinvestir.anbima.com.br/)
-- [Tesouro Direto](https://www.tesourodireto.com.br/)
-- [Fundo Garantidor de Créditos](https://www.fgc.org.br/sobre-garantia-fgc)
-- [Banco Central - Cidadania Financeira](https://www.bcb.gov.br/cidadaniafinanceira)
-
-## Próximos Passos (Roadmap)
-
-- Mais missões por perfil de aprendizagem
-- Trilhas específicas para reserva, diversificação e longo prazo
-- Simuladores educativos de juros, liquidez e risco
-- Notificações para revisão periódica da carteira
-- Novas conquistas e conjuntos de equipamentos
-- Melhorias no OCR e na leitura de comprovantes
-- Exportações adicionais além de CSV
-
-## Galeria
-
-### Mobile
-
-<table>
-  <tr>
-    <td width="33%" align="center">
-      <img src="../screenshots/mobile/01-criacao-perfil.png" width="100%" alt="Criação de perfil mobile" />
-      <br>
-      <sub>Criação de perfil</sub>
-    </td>
-    <td width="33%" align="center">
-      <img src="../screenshots/mobile/02-inicio.png" width="100%" alt="Início mobile" />
-      <br>
-      <sub>Início</sub>
-    </td>
-    <td width="33%" align="center">
-      <img src="../screenshots/mobile/03-aprender.png" width="100%" alt="Aprender mobile" />
-      <br>
-      <sub>Aprender</sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="33%" align="center">
-      <img src="../screenshots/mobile/04-validacao.png" width="100%" alt="Validação mobile" />
-      <br>
-      <sub>Validação</sub>
-    </td>
-    <td width="33%" align="center">
-      <img src="../screenshots/mobile/05-itens.png" width="100%" alt="Itens mobile" />
-      <br>
-      <sub>Itens</sub>
-    </td>
-    <td width="33%" align="center">
-      <img src="../screenshots/mobile/06-perfil.png" width="100%" alt="Perfil mobile" />
-      <br>
-      <sub>Perfil</sub>
-    </td>
-  </tr>
-</table>
+A escolha de exemplos segue a discussão da [CVM sobre a relação dos jovens com o dinheiro](https://www.gov.br/investidor/pt-br/penso-logo-invisto/muito-antes-de-investir-como-os-jovens-constroem-sua-relacao-com-o-dinheiro). O módulo de reserva considera a [entrevista com Rejane Tamoto](https://borainvestir.b3.com.br/educacao-financeira/reserva-de-emergencia-funciona-para-todo-mundo-veja-como-montar-a-sua/) e a análise de [Carol Stange sobre prazos de acesso](https://borainvestir.b3.com.br/colunistas/carol-stange/o-dia-em-que-a-reserva-de-emergencia-disse-nao/). O exemplo do 13º foi inspirado na [reportagem de Katherine Rivas](https://borainvestir.b3.com.br/objetivos-financeiros/organizar-as-contas/pagar-dividas-criar-reserva-ou-investir-especialistas-apontam-qual-o-melhor-uso-do-13o-atualmente/). A explicação de venda antecipada foi conferida nas [regras do Tesouro Direto](https://www.tesourodireto.com.br/pt/sobre-o-tesouro/regras-e-regulamento). As situações e números são originais e ilustrativos. Revise periodicamente prazos, tributação e fontes.

@@ -1,4 +1,4 @@
-name: Logic smoke checks
+name: FinanceQuest
 on:
   pull_request:
     branches: [main]
@@ -10,16 +10,44 @@ permissions:
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
-
 jobs:
-  smoke:
+  test:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 18
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - run: npm run test:logic
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npx expo install --check
+      - run: npm run build:web
+      - run: npx playwright install --with-deps chromium --only-shell
+      - run: npm run test:ui
+  android:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      NODE_ENV: production
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci --include=dev
+      - run: npm run android:prepare
+      - name: Android release sem chave privada
+        working-directory: android
+        run: |
+          export JAVA_HOME="$JAVA_HOME_17_X64"
+          chmod +x gradlew
+          ./gradlew --max-workers=2 :app:lintRelease :app:testReleaseUnitTest :app:bundleRelease
+          test -s app/build/outputs/bundle/release/app-release.aab

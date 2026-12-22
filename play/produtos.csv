@@ -1,0 +1,6 @@
+product_id,nome,preco_sugerido_brl,tipo,quantidade_multipla
+capi_apoio_1,Figurinha da Capi 1,1.00,consumivel,sim
+capi_apoio_5,Figurinha da Capi 5,5.00,consumivel,sim
+capi_apoio_10,Figurinha da Capi 10,10.00,consumivel,sim
+capi_apoio_20,Figurinha da Capi 20,20.00,consumivel,sim
+capi_apoio_50,Figurinha da Capi 50,50.00,consumivel,sim

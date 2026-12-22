@@ -1,29 +1,9 @@
-<p align="center">
-  <img src="docs/logo.png" width="76" alt="" />
-</p>
+# FinanceQuest
 
-<h1 align="center">Finance Quest</h1>
+A Brazilian Portuguese learning game about personal finance. Explore 16 short lessons, practice with fictitious purchases and deposits, compare nine investment types and see why liquidity, fees and risk matter.
 
-<p align="center">Explore investing through quests, challenges and character progression.</p>
+All educational activities are free and work offline. The Android edition supports optional consumable stickers for adult users through Google Play. Purchases do not change XP, equipment or lesson access.
 
-<p align="center">
-  <a href="docs/GUIDE.md">Technical guide</a> ·
-  <a href="README.md">Português</a>
-</p>
+[Português](README.md) · [Developer guide](docs/GUIDE.md) · [Play release checklist in Portuguese](docs/PUBLICACAO.md)
 
-<p align="center">
-  <a href="https://github.com/odevfigueiredo/financequest/actions/workflows/ci.yml"><img src="https://github.com/odevfigueiredo/financequest/actions/workflows/ci.yml/badge.svg?branch=main" alt="Latest check result" /></a>
-</p>
-
-## The journey
-
-- Compare liquidity, fees and risks across investment categories.
-- Log sample contributions, complete quests and unlock equipment.
-- Track your progress in charts or export your history as CSV.
-
-> The material is educational and does not recommend buying or selling assets.
-
-<p align="center">
-  <a href="screenshots/mobile/02-inicio.png"><img src="screenshots/mobile/02-inicio.png" width="31%" alt="Journey dashboard" /></a>
-  <a href="screenshots/mobile/03-aprender.png"><img src="screenshots/mobile/03-aprender.png" width="31%" alt="Learning paths" /></a>
-</p>
+<img src="screenshots/mobile/02-inicio.png" width="280" alt="FinanceQuest home" />
