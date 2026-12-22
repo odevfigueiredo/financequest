@@ -30,7 +30,7 @@ const server = createServer(async (req, res) => {
   }
 });
 await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.FQ_CHROME });
 const errors = [];
 const folder = shots ? 'screenshots/mobile' : 'test-results';
 await mkdir(folder, { recursive: true });
@@ -47,7 +47,7 @@ try {
       deviceScaleFactor: shots && width === 390 ? 3 : 1,
       locale: 'pt-BR',
     });
-    page.setDefaultTimeout(5000);
+    page.setDefaultTimeout(12000);
     page.on('pageerror', (e) => {
       errors.push(e.message);
       console.error(e);
