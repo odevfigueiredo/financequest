@@ -1,8 +1,8 @@
 # FinanceQuest na Google Play
 
-**Figueiredo Motion · Android · versão 2.0.0 · código 2**
+**Figueiredo Motion · Android · versão 1.0.0 · código 3**
 
-O identificador escolhido é `br.com.figueiredomotion.financequest`. A versão anterior do repositório não tinha identificador nem chave de upload. Confirme no [Play Console](https://play.google.com/console/) se existe uma ficha anterior antes do primeiro envio. Nesse caso, preserve o pacote e a chave já registrados e use um código de versão maior que os enviados. Um pacote diferente cria outro aplicativo.
+O identificador escolhido é `br.com.figueiredomotion.financequest`. A versão pública 1.0.0 mantém a chave de upload da compilação de desenvolvimento e usa um [código Android](https://developer.android.com/studio/publish/versioning?hl=pt-br) superior ao código 2 já testado. Confirme no [Play Console](https://play.google.com/console/) se existe uma ficha anterior antes do primeiro envio. Nesse caso, preserve o pacote e a chave já registrados e use um código de versão maior que os enviados. Um pacote diferente cria outro aplicativo.
 
 ## Compilação e assinatura
 
@@ -22,12 +22,14 @@ O script procura a chave privada de upload e a senha protegida pelo Windows em `
 
 O diretório local `release` recebe o AAB de envio, APK de teste, certificado público e hashes SHA-256. O certificado de upload autoassinado é separado da chave de assinatura gerenciada pela [Assinatura de apps do Google Play](https://developer.android.com/studio/publish/app-signing). Para uma nova ficha, configure a assinatura no Console. Use o AAB para teste interno. O APK serve para instalação local. Instalações assinadas com chaves diferentes podem exigir aparelhos ou perfis de teste separados. Remover o app apaga o progresso local.
 
+O arquivo de envio é `FinanceQuest-1.0.0-3.aab`. Confira o [nível de API exigido](https://support.google.com/googleplay/android-developer/answer/11926878?hl=pt-BR) e o código disponível no Console antes de enviar. Use as [notas da versão](../play/pt-BR/changelogs/3.txt).
+
 ## Ficha e dados
 
 1. Use o nome FinanceQuest, pt-BR e a categoria Educação. Os [textos](../play/pt-BR/), [ícone 512 × 512](../play/icon.png), [destaque 1024 × 500](../play/destaque.png) e [oito telas do Android 1080 × 1920](../play/pt-BR/images/phoneScreenshots) seguem as [orientações de recursos gráficos](https://support.google.com/googleplay/android-developer/answer/9866151?hl=pt-BR). O idioma do sistema do emulador é inglês, o conteúdo do app é português.
 2. Informe o e-mail de suporte verificado do desenvolvedor. Confirme que a [política de privacidade](https://github.com/odevfigueiredo/financequest/blob/main/docs/PRIVACIDADE.md) abre sem login em janela anônima, sem edição pública. Mantenha esse endereço público e consistente com o link no app.
-3. Preencha [conteúdo do app](https://support.google.com/googleplay/android-developer/answer/9859455?hl=pt-BR), classificação etária, público, acesso sem cadastro, ausência de anúncios, compras opcionais, declaração de recursos financeiros e segurança dos dados. O app oferece educação e simulações sem investimentos reais, intermediação, recomendação individual ou concessão de crédito. Revise as escolhas de faixa etária e as obrigações relacionadas ao público jovem de acordo com a distribuição efetiva. A confirmação de maioridade do apoio é declaratória.
-4. Revise o formulário de segurança dos dados com base na versão final, nos SDKs e nas práticas efetivas da conta. O app não envia o perfil e os valores simulados para um servidor próprio. A loja processa os pagamentos. Há dados de pedidos disponíveis ao desenvolvedor pelo Console. Não faça declarações automáticas sobre coleta sem revisar o escopo exigido pelo Google.
+3. Preencha [conteúdo do app](https://support.google.com/googleplay/android-developer/answer/9859455?hl=pt-BR), classificação etária, público, acesso sem cadastro, ausência de anúncios, compras opcionais, [declaração de recursos financeiros](https://support.google.com/googleplay/android-developer/answer/13849271?hl=pt-BR) e segurança dos dados. Declare a educação financeira, os simuladores e o diário manual de aportes reais. O diário recomenda aulas. O app não intermedeia ordens, indica operações nem concede crédito. Revise as escolhas de faixa etária e as obrigações relacionadas ao público jovem de acordo com a distribuição efetiva. A confirmação de maioridade do apoio é declaratória.
+4. Revise o formulário de segurança dos dados com base na versão final, nos SDKs e nas práticas efetivas da conta. O app não envia o perfil, os valores simulados ou os lançamentos do diário para um servidor próprio. A loja processa os pagamentos. Há dados de pedidos disponíveis ao desenvolvedor pelo Console. Não faça declarações automáticas sobre coleta sem revisar o escopo exigido pelo Google.
 
 ## Apoie o criador
 

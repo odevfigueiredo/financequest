@@ -1,11 +1,12 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { C, H, Body, Icon, T, Tap, Bar, Button, Chip, Field, Pic, Row, s } from './ui';
+import { useTheme, H, Body, Icon, T, Tap, Bar, Button, Chip, Field, Pic, Row } from './ui';
 import { simulate, register, money } from './journey';
 import { analyzeOcrText, buildCsv, buildPortfolioAnalytics, formatCurrency as brl } from './mobileGameLogic';
 import { INVESTMENT_TYPES } from './gameData';
 import { share } from './share';
-function Metric({ label, value, color = C.ink }) {
+function Metric({ label, value, color }) {
+  const { s } = useTheme();
   return (
     <View style={[s.spread, { flexWrap: 'wrap' }]}>
       <Body numberOfLines={1} adjustsFontSizeToFit size={15}>
@@ -52,6 +53,7 @@ export function Practice({ go }) {
   );
 }
 export function Simulation() {
+  const { C, s } = useTheme();
   const [inputs, setInputs] = useState({ initial: '100', monthly: '50', rate: '6', months: '24' });
   const result = simulate(inputs);
   const field = (key, label) => (
@@ -87,7 +89,7 @@ export function Simulation() {
         </View>
       </View>
       {result ? (
-        <View style={[s.card, { backgroundColor: '#F2EDFF', borderColor: '#DFD2FF' }]}>
+        <View style={[s.card, { backgroundColor: C.soft, borderColor: C.softLine }]}>
           <T weight="bold" color={C.deep}>
             Total bruto em {inputs.months} meses
           </T>
@@ -128,6 +130,7 @@ export function Simulation() {
   );
 }
 export function Goal() {
+  const { C, s } = useTheme();
   const [target, setTarget] = useState('600'),
     [saved, setSaved] = useState('120'),
     [months, setMonths] = useState('6');
@@ -160,6 +163,7 @@ export function Goal() {
   );
 }
 export function Credit() {
+  const { C, s } = useTheme();
   const [cash, setCash] = useState('180'),
     [price, setPrice] = useState('34'),
     [qty, setQty] = useState('6');
@@ -193,8 +197,18 @@ export function Credit() {
     </>
   );
 }
-export function Record({ typeKey = 'tesouro-selic', state, commit, go }) {
-  const [form, setForm] = useState({ typeKey, input: '', rate: '', currency: 'BRL' });
+export function Record({ typeKey = 'tesouro-selic', state, commit, go, original }) {
+  const { C, s } = useTheme();
+  const [form, setForm] = useState(
+    original
+      ? {
+          typeKey: original.typeKey,
+          input: String(original.originalAmount ?? original.amount).replace('.', ','),
+          currency: original.wasConverted ? 'USD' : 'BRL',
+          rate: original.wasConverted ? String(original.exchangeRate).replace('.', ',') : '',
+        }
+      : { typeKey, input: '', rate: '', currency: 'BRL' },
+  );
   const [assist, setAssist] = useState(false),
     [text, setText] = useState(''),
     [notice, setNotice] = useState('');
@@ -212,17 +226,17 @@ export function Record({ typeKey = 'tesouro-selic', state, commit, go }) {
     setNotice('Sugestão preenchida. Confira o tipo, a moeda e o valor antes de salvar.');
   }
   function save() {
-    const next = register(state, form);
+    const next = register(state, form, new Date(), original?.id);
     if (!next) {
       setNotice('Use um valor positivo em centavos, até R$ 999.999.999, e informe o câmbio se necessário.');
       return;
     }
     commit(next);
-    go('wallet', { saved: true }, true);
+    go('wallet', { saved: original ? 'edited' : 'new' }, true);
   }
   return (
     <>
-      <H size={27}>Aporte fictício</H>
+      <H size={27}>{original ? 'Editar aporte fictício' : 'Aporte fictício'}</H>
       <Body>
         Teste com um exemplo inventado. O valor não altera seus pontos. Nenhum dinheiro será movimentado.
       </Body>
@@ -284,9 +298,12 @@ export function Record({ typeKey = 'tesouro-selic', state, commit, go }) {
   );
 }
 export function Wallet({ state, commit, go, saved }) {
+  const { C, s } = useTheme();
   const [metric, setMetric] = useState('types'),
     [notice, setNotice] = useState(''),
     [limit, setLimit] = useState(10);
+  const [removing, setRemoving] = useState(null),
+    [removed, setRemoved] = useState(false);
   const data = useMemo(() => buildPortfolioAnalytics(state.history), [state.history]);
   const options = {
     types: 'Produtos',
@@ -316,9 +333,13 @@ export function Wallet({ state, commit, go, saved }) {
   return (
     <>
       <H size={27}>Carteira de treino</H>
-      {saved && (
+      {(saved || removed) && (
         <T weight="bold" color={C.green}>
-          Aporte fictício registrado! +{state.history[0].xpGranted} XP
+          {removed
+            ? 'Aporte fictício removido'
+            : saved === 'edited'
+              ? 'Aporte fictício atualizado'
+              : 'Aporte fictício registrado! +' + state.history[0].xpGranted + ' XP'}
         </T>
       )}
       <View style={s.card}>
@@ -360,13 +381,44 @@ export function Wallet({ state, commit, go, saved }) {
             </Body>
           </View>
           <H>Histórico</H>
-          {state.history.slice(0, limit).map((e) => (
+          {state.history.slice(0, limit).map((e, i) => (
             <View key={e.id} style={s.card}>
               <Metric label={e.typeTitle} value={brl(e.amount)} />
               <Body size={14}>
                 {new Date(e.createdAt).toLocaleDateString('pt-BR')} • +{e.xpGranted} XP
                 {e.wasConverted ? '  •  ' + brl(e.originalAmount, 'USD') + ' a ' + brl(e.exchangeRate) : ''}
               </Body>
+              {removing === e.id ? (
+                <>
+                  <Body>
+                    Excluir este aporte de treino e seus pontos? Os equipamentos já ganhos ficam na coleção.
+                  </Body>
+                  <Button
+                    tone="red"
+                    testID="remove-training"
+                    onPress={() => {
+                      commit({ ...state, history: state.history.filter((item) => item.id !== e.id) });
+                      setRemoving(null);
+                      setRemoved(true);
+                      setNotice('');
+                    }}
+                  >
+                    Sim, excluir
+                  </Button>
+                  <Button tone="light" onPress={() => setRemoving(null)}>
+                    Cancelar
+                  </Button>
+                </>
+              ) : (
+                <View style={s.wrap}>
+                  <Chip
+                    testID={'training-edit-' + i}
+                    label="Editar"
+                    onPress={() => go('record', { original: e })}
+                  />
+                  <Chip testID={'training-delete-' + i} label="Excluir" onPress={() => setRemoving(e.id)} />
+                </View>
+              )}
             </View>
           ))}
           {data.count > limit && (

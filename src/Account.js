@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Switch, View } from 'react-native';
-import { C, T, H, Body, Pic, Row, Button, Chip, Field, Tap, Bar, Icon, s, Float } from './ui';
+import { useTheme, T, H, Body, Pic, Row, Button, Chip, Field, Tap, Bar, Icon, Float } from './ui';
+import { JournalTrophies } from './Journal';
 import { Level, SourceLink } from './Study';
 import { money, restore } from './journey';
 import { matchAmount } from './support';
@@ -15,6 +16,7 @@ import {
   getRarityMeta,
 } from './mobileGameLogic';
 export function Profile({ state, stats, go }) {
+  const { C, s } = useTheme();
   const power = calculateProfilePower(state.equipment, state.history);
   const ctx = { ...state, summary: stats.summary, power, exportCount: state.meta.exportCount };
   const marks = [...getQuestStatuses(ctx), ...getAchievementStatuses(ctx)];
@@ -33,6 +35,7 @@ export function Profile({ state, stats, go }) {
         {[
           ['Lições concluídas', stats.count],
           ['Dias seguidos', stats.streak],
+          ['XP do diário', stats.journal.xp],
           ['Poder dos itens e registros', power.total],
           ['Conquistas', marks.filter((m) => m.completed).length + ' / ' + marks.length],
         ].map(([label, n]) => (
@@ -45,9 +48,10 @@ export function Profile({ state, stats, go }) {
         ))}
       </View>
       <Row
+        testID="open-collection"
         image="chest"
         label="Minha coleção"
-        description={state.inventory.length + ' de ' + ITEM_LIBRARY.length + ' itens'}
+        description={state.inventory.length + ' equipamentos • ' + stats.journal.unlocked.length + ' troféus'}
         onPress={() => go('collection')}
       />
       <Row icon="cog-outline" label="Configurações" onPress={() => go('settings')} />
@@ -71,13 +75,16 @@ export function Profile({ state, stats, go }) {
     </>
   );
 }
-export function Collection({ state, go, commit }) {
+export function Collection({ state, go, commit, stats }) {
+  const { C, s } = useTheme();
   const items = getOwnedItems(state.inventory);
   const mult = getEquipmentMultipliers(state.equipment);
   return (
     <>
       <H size={28}>Minha coleção</H>
-      <View style={[s.card, s.row, { backgroundColor: '#F1E9FF' }]}>
+      <JournalTrophies progress={stats.journal} />
+      <H>Equipamentos</H>
+      <View style={[s.card, s.row, { backgroundColor: C.soft }]}>
         <Float>
           <Pic name="chest" size={86} />
         </Float>
@@ -91,7 +98,7 @@ export function Collection({ state, go, commit }) {
       {items.length === 0 ? (
         <Button onPress={() => go('learn')}>Explorar trilhas</Button>
       ) : (
-        <T weight="bold">Bônus de XP nos registros • {Math.round((mult.xpMultiplier - 1) * 100)}%</T>
+        <T weight="bold">Bônus de XP no treino • {Math.round((mult.xpMultiplier - 1) * 100)}%</T>
       )}
       {items.map((item) => {
         const active = Object.values(state.equipment).includes(item.id);
@@ -125,6 +132,7 @@ export function Collection({ state, go, commit }) {
   );
 }
 export function Settings({ state, go, commit }) {
+  const { C, s } = useTheme();
   const [name, setName] = useState(state.player.name),
     [confirm, setConfirm] = useState(false),
     [edited, setEdited] = useState(false);
@@ -134,6 +142,31 @@ export function Settings({ state, go, commit }) {
   return (
     <>
       <H size={28}>Configurações</H>
+      <View style={s.card}>
+        <H size={18}>Aparência</H>
+        <View style={s.wrap}>
+          {[
+            ['light', 'Claro'],
+            ['dark', 'Escuro'],
+            ['amoled', 'AMOLED'],
+          ].map(([id, label]) => (
+            <Chip
+              key={id}
+              testID={'theme-' + id}
+              label={label}
+              active={state.theme === id}
+              onPress={() => commit({ ...state, theme: id })}
+            />
+          ))}
+        </View>
+        <Body size={14}>
+          {state.theme === 'amoled'
+            ? 'Fundo e cartões em preto puro.'
+            : state.theme === 'dark'
+              ? 'Tons escuros com cartões em grafite.'
+              : 'Fundo claro com detalhes em lilás.'}
+        </Body>
+      </View>
       <View style={s.card}>
         <Field
           label="Apelido opcional"
@@ -207,8 +240,8 @@ export function Settings({ state, go, commit }) {
         <View style={s.card}>
           <H size={18}>Apagar o progresso local?</H>
           <Body>
-            Isso apaga seu apelido, lições, itens e carteira de treino neste aparelho. O histórico de compras da
-            loja permanece. Não é possível desfazer.
+            Isso apaga seu apelido, lições, itens, carteira de treino e todos os investimentos do diário neste
+            aparelho. O histórico de compras da loja permanece. Não é possível desfazer.
           </Body>
           <Button
             tone="red"
@@ -228,7 +261,7 @@ export function Settings({ state, go, commit }) {
           Reiniciar progresso
         </Button>
       )}
-      <Body size={14}>FinanceQuest 2.0.0 • Figueiredo Motion</Body>
+      <Body size={14}>FinanceQuest 1.0.0 • Figueiredo Motion</Body>
     </>
   );
 }
@@ -245,6 +278,7 @@ const messages = {
   retry: 'Não foi possível finalizar a confirmação. Reconecte a loja para conferir as compras pendentes.',
 };
 export function Support({ store }) {
+  const { C, s } = useTheme();
   const [value, setValue] = useState(''),
     [adult, setAdult] = useState(false);
   const { items, status, total } = store;
@@ -253,7 +287,7 @@ export function Support({ store }) {
   return (
     <>
       <H size={27}>Apoie o criador</H>
-      <View style={[s.card, { backgroundColor: '#F4ECFF' }]}>
+      <View style={[s.card, { backgroundColor: C.soft }]}>
         <View style={s.row}>
           <Float>
             <Pic name="apoio" size={76} />
@@ -360,8 +394,9 @@ export function Privacy() {
       <H size={27}>Privacidade e dados</H>
       <Body>
         O FinanceQuest, da Figueiredo Motion, funciona sem cadastro. Seu apelido, preferências, lições e
-        registros fictícios ficam neste dispositivo. Use apenas exemplos inventados. O assistente lê o texto
-        localmente e não guarda a frase original.
+        registros de treino e do diário ficam neste dispositivo. O diário usa armazenamento local sem senha
+        própria. Use apelidos para as instituições e evite dados sensíveis. A carteira de treino aceita apenas
+        exemplos fictícios. O assistente lê o texto localmente e não guarda a frase original.
       </Body>
       <Body>
         Não usamos anúncios ou rastreadores de análise. A Google Play gerencia os pagamentos e pode tratar dados
@@ -369,8 +404,9 @@ export function Privacy() {
         entrega das figurinhas. Não recebemos dados do cartão.
       </Body>
       <Body>
-        Reinicie o progresso nas configurações. Limpar os dados do aplicativo também remove as figurinhas
-        locais. Arquivos CSV que você compartilhar e o histórico da Google Play ficam fora do aplicativo.
+        Remova registros no histórico ou reinicie o progresso nas configurações para apagar também o diário.
+        Limpar os dados do aplicativo também remove as figurinhas locais. Arquivos CSV que você compartilhar e o
+        histórico da Google Play ficam fora do aplicativo.
       </Body>
       <Body>
         Links externos usam o navegador. Para dúvidas, fale com a Figueiredo Motion pelo contato de suporte da

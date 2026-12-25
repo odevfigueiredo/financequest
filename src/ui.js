@@ -2,7 +2,22 @@ import React, { createContext, useContext, useEffect, useRef } from 'react';
 import { Animated, Easing, Image, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Icon from '@expo/vector-icons/MaterialCommunityIcons';
 export { Icon };
-export const C = {
+const light = {
+  dark: false,
+  surface: '#FFFFFF',
+  button: '#6935DF',
+  soft: '#F0EAFF',
+  softLine: '#DBCEF9',
+  danger: '#FFE9ED',
+  dangerLine: '#FCCDD7',
+  ok: '#E4FAF1',
+  okLine: '#A5E6D0',
+  warm: '#FFF2DD',
+  warmLine: '#F9D9AC',
+  amber: '#89470C',
+  chip: '#F1EEFB',
+  muted: '#ECEAF5',
+  fieldLine: '#D8D1EC',
   ink: '#231B42',
   text: '#554E72',
   quiet: '#716989',
@@ -16,6 +31,12 @@ export const C = {
   red: '#AB304E',
 };
 export const art = {
+  seed: require('../assets/seed.png'),
+  compass: require('../assets/compass.png'),
+  ledger: require('../assets/ledger.png'),
+  aegis: require('../assets/aegis.png'),
+  crown: require('../assets/crown.png'),
+  journal: require('../assets/journal.png'),
   apoio: require('../assets/apoio.png'),
   capi: require('../assets/capi.png'),
   wallet: require('../assets/wallet.png'),
@@ -28,46 +49,94 @@ export const art = {
 };
 export const Motion = createContext(true);
 const driver = Platform.OS !== 'web';
-export const s = StyleSheet.create({
-  row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  spread: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  stack: { gap: 16 },
-  fill: { flex: 1, minWidth: 0 },
-  wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, alignItems: 'center' },
-  card: {
-    backgroundColor: 'white',
-    borderRadius: 22,
-    borderWidth: 1,
-    borderBottomWidth: 3,
-    borderColor: C.line,
-    padding: 17,
-    gap: 12,
-  },
-  input: {
-    minHeight: 51,
-    backgroundColor: '#FFF',
-    borderWidth: 1.5,
-    borderColor: '#D8D1EC',
-    borderRadius: 15,
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    color: C.ink,
-    fontSize: 17,
-    fontFamily: 'bold',
-  },
-  nav: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: 'white',
-    borderTopWidth: 1,
-    borderColor: C.line,
-    paddingVertical: 6,
-    paddingHorizontal: 6,
-  },
-  bar: { backgroundColor: '#ECEAF5', overflow: 'hidden', borderRadius: 12, height: 9 },
-  center: { alignItems: 'center', justifyContent: 'center' },
-});
-export function T({ size = 16, color = C.ink, weight = 'body', style, children, ...props }) {
+function makeTheme(C) {
+  const s = StyleSheet.create({
+    row: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+    spread: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
+    stack: { gap: 16 },
+    fill: { flex: 1, minWidth: 0 },
+    wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 9, alignItems: 'center' },
+    card: {
+      backgroundColor: C.surface,
+      borderRadius: 22,
+      borderWidth: 1,
+      borderBottomWidth: 3,
+      borderColor: C.line,
+      padding: 17,
+      gap: 12,
+    },
+    input: {
+      minHeight: 51,
+      backgroundColor: C.surface,
+      borderWidth: 1.5,
+      borderColor: C.fieldLine,
+      borderRadius: 15,
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      color: C.ink,
+      fontSize: 17,
+      fontFamily: 'bold',
+    },
+    nav: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: C.surface,
+      borderTopWidth: 1,
+      borderColor: C.line,
+      paddingVertical: 6,
+      paddingHorizontal: 6,
+    },
+    bar: { backgroundColor: C.muted, overflow: 'hidden', borderRadius: 12, height: 9 },
+    center: { alignItems: 'center', justifyContent: 'center' },
+  });
+  return { C, s };
+}
+const dark = {
+  ...light,
+  dark: true,
+  ink: '#F7F4FF',
+  text: '#D6D1E6',
+  quiet: '#B7B0CD',
+  paper: '#141321',
+  surface: '#211F32',
+  line: '#3A3750',
+  fieldLine: '#575170',
+  purple: '#B99AFF',
+  deep: '#D3BCFF',
+  green: '#57E8BE',
+  red: '#FF92AA',
+  button: '#7240DF',
+  soft: '#322554',
+  softLine: '#513978',
+  chip: '#312D47',
+  muted: '#433E58',
+  warm: '#36261E',
+  warmLine: '#664528',
+  amber: '#FFBC71',
+  ok: '#10372E',
+  okLine: '#296653',
+  danger: '#441F33',
+  dangerLine: '#7B3852',
+};
+const themes = {
+  light: makeTheme(light),
+  dark: makeTheme(dark),
+  amoled: makeTheme({
+    ...dark,
+    paper: '#000000',
+    surface: '#000000',
+    line: '#33313D',
+    soft: '#1F1432',
+    chip: '#191820',
+    warm: '#22170C',
+    muted: '#2D2938',
+  }),
+};
+export const themeFor = (mode) => themes[mode] ?? themes.light;
+export const Theme = createContext(themes.light);
+export const useTheme = () => useContext(Theme);
+export function T({ size = 16, color, weight = 'body', style, children, ...props }) {
+  const { C } = useTheme();
   return (
     <Text
       {...props}
@@ -75,7 +144,7 @@ export function T({ size = 16, color = C.ink, weight = 'body', style, children, 
         {
           fontFamily: weight,
           fontSize: size,
-          color,
+          color: color ?? C.ink,
           lineHeight: Math.ceil(size * (weight === 'black' ? 1.16 : 1.38)),
           letterSpacing: size > 21 ? -0.65 : 0,
         },
@@ -94,7 +163,7 @@ export const H = ({ children, size = 23, ...props }) => (
   </T>
 );
 export const Body = ({ children, ...props }) => (
-  <T color={C.text} {...props}>
+  <T color={useTheme().C.text} {...props}>
     {children}
   </T>
 );
@@ -129,11 +198,12 @@ export function Tap({ onPress, children, style, disabled = false, ...props }) {
   );
 }
 export function Button({ children, icon, onPress, tone = 'purple', style, disabled, ...props }) {
+  const { C, s } = useTheme();
   const [backgroundColor, borderColor, color] = {
-    purple: [C.purple, '#481AA4', '#FFF'],
+    purple: [C.button, '#481AA4', '#FFF'],
     yellow: [C.yellow, '#E99B15', '#321758'],
-    light: ['#F0EAFF', '#DBCEF9', C.deep],
-    red: ['#FFE9ED', '#FCCDD7', C.red],
+    light: [C.soft, C.softLine, C.deep],
+    red: [C.danger, C.dangerLine, C.red],
   }[tone];
   return (
     <Tap
@@ -165,6 +235,7 @@ export function Button({ children, icon, onPress, tone = 'purple', style, disabl
   );
 }
 export function Chip({ label, active, onPress, style, ...props }) {
+  const { C, s } = useTheme();
   return (
     <Tap
       onPress={onPress}
@@ -176,7 +247,7 @@ export function Chip({ label, active, onPress, style, ...props }) {
           paddingVertical: 9,
           minHeight: 43,
           borderRadius: 14,
-          backgroundColor: active ? C.purple : '#F1EEFB',
+          backgroundColor: active ? C.button : C.chip,
         },
         style,
       ]}
@@ -189,12 +260,14 @@ export function Chip({ label, active, onPress, style, ...props }) {
   );
 }
 export function Field({ label, style, ...props }) {
+  const { C, s } = useTheme();
   return (
     <View style={[{ gap: 6 }, style]}>
       <T weight="bold" size={15}>
         {label}
       </T>
       <TextInput
+        keyboardAppearance={C.dark ? 'dark' : 'light'}
         accessibilityLabel={label}
         style={s.input}
         keyboardType="decimal-pad"
@@ -205,37 +278,35 @@ export function Field({ label, style, ...props }) {
     </View>
   );
 }
-export function Bar({ value, color = C.purple, height = 9, track = '#EBE8F5' }) {
+export function Bar({ value, color, height = 9, track }) {
+  const { C, s } = useTheme();
   const fraction = Math.max(0, Math.min(1, value));
   return (
     <View
       accessibilityRole="progressbar"
       accessibilityValue={{ min: 0, max: 100, now: Math.round(fraction * 100) }}
-      style={[s.bar, { height, backgroundColor: track }]}
+      style={[s.bar, { height, backgroundColor: track ?? C.muted }]}
     >
-      <View style={{ height, backgroundColor: color, width: fraction * 100 + '%', borderRadius: 10 }} />
+      <View
+        style={{ height, backgroundColor: color ?? C.purple, width: fraction * 100 + '%', borderRadius: 10 }}
+      />
     </View>
   );
 }
-export function Row({
-  label,
-  description,
-  icon,
-  image,
-  light = '#F0EBFF',
-  color = C.purple,
-  onPress,
-  right,
-  style,
-  ...props
-}) {
+export function Row({ label, description, icon, image, light, color, onPress, right, style, ...props }) {
+  const { C, s } = useTheme();
   return (
     <Tap style={[s.card, s.row, { padding: 14, gap: 13 }, style]} onPress={onPress} {...props}>
       {image ? (
         <Pic name={image} size={52} />
       ) : icon ? (
-        <View style={[s.center, { width: 44, height: 44, borderRadius: 14, backgroundColor: light }]}>
-          <Icon name={icon} size={24} color={color} />
+        <View
+          style={[
+            s.center,
+            { width: 44, height: 44, borderRadius: 14, backgroundColor: C.dark ? C.soft : (light ?? C.soft) },
+          ]}
+        >
+          <Icon name={icon} size={24} color={C.dark ? C.purple : (color ?? C.purple)} />
         </View>
       ) : null}
       <View style={[s.fill, { gap: 3 }]}>
@@ -367,6 +438,7 @@ export function Sparkles() {
   );
 }
 export function Confetti() {
+  const { C, s } = useTheme();
   const enabled = useContext(Motion);
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {

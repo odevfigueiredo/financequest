@@ -29,7 +29,12 @@ module.exports = (config) => {
       const res = path.join(mod.modRequest.platformProjectRoot, 'app', 'src', 'main', 'res');
       for (const folder of await fs.readdir(res)) {
         if (!/^mipmap-(?:m|h|x{1,3}h)dpi$/.test(folder)) continue;
-        for (const name of ['ic_launcher', 'ic_launcher_round', 'ic_launcher_foreground']) {
+        for (const name of [
+          'ic_launcher',
+          'ic_launcher_round',
+          'ic_launcher_foreground',
+          'ic_launcher_monochrome',
+        ]) {
           const file = path.join(res, folder, name + '.webp');
           const data = await fs.readFile(file).catch((e) => {
             if (e.code !== 'ENOENT') throw e;

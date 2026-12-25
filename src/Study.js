@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
+import { normalizeSearch } from './inputs';
 import { Image, StyleSheet, View, Linking, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import {
-  C,
+  useTheme,
   art,
+  Field,
   T,
   H,
   Body,
@@ -13,7 +15,6 @@ import {
   Button,
   Pic,
   Row,
-  s,
   Float,
   Entrance,
   Confetti,
@@ -23,6 +24,7 @@ import { tracks, lessons, sources, lessonXP } from './lessons';
 import { getTrack, learn, dayKey, nextLesson } from './journey';
 import { INVESTMENT_GUIDE, INVESTMENT_TYPES, SOURCE_REFERENCES } from './gameData';
 export function SourceLink({ source }) {
+  const { C } = useTheme();
   const [error, setError] = useState(false);
   return (
     <Tap
@@ -42,6 +44,7 @@ export function SourceLink({ source }) {
   );
 }
 export function Level({ stats, state }) {
+  const { C, s } = useTheme();
   const { level, xp } = stats;
   return (
     <View style={[s.card, { flexGrow: 1, justifyContent: 'center' }]}>
@@ -63,6 +66,7 @@ export function Level({ stats, state }) {
   );
 }
 function Daily({ state, go }) {
+  const { C } = useTheme();
   const today = dayKey();
   const daily = lessons[Math.floor(Date.parse(today) / 86400000) % lessons.length];
   const done = state.daily === today;
@@ -72,13 +76,14 @@ function Daily({ state, go }) {
       image={done ? 'chest' : 'pig'}
       label={done ? 'Desafio concluído!' : 'Desafio do dia'}
       description={done ? 'Volte amanhã para outra pergunta.' : daily.title}
-      style={{ backgroundColor: '#FFF2DD', borderColor: '#F9D9AC', flexGrow: 1 }}
+      style={{ backgroundColor: C.warm, borderColor: C.warmLine, flexGrow: 1 }}
       onPress={() => go('lesson', { lesson: daily, daily: true })}
-      right={<Icon size={26} name={done ? 'check-circle' : 'arrow-right-circle'} color="#A95217" />}
+      right={<Icon size={26} name={done ? 'check-circle' : 'arrow-right-circle'} color={C.amber} />}
     />
   );
 }
 function Trail({ track, state, go }) {
+  const { C, s } = useTheme();
   const n = track.lessons.length;
   const done = track.lessons.filter((l) => state.completed[l.id]).length;
   return (
@@ -87,7 +92,12 @@ function Trail({ track, state, go }) {
       style={[s.row, s.card, { padding: 14, gap: 13, minHeight: 99 }]}
       onPress={() => go('track', { track })}
     >
-      <View style={[s.center, { backgroundColor: track.light, width: 63, height: 65, borderRadius: 18 }]}>
+      <View
+        style={[
+          s.center,
+          { backgroundColor: C.dark ? C.soft : track.light, width: 63, height: 65, borderRadius: 18 },
+        ]}
+      >
         <Pic name={track.image} size={56} />
       </View>
       <View style={[s.fill, { gap: 6 }]}>
@@ -112,6 +122,7 @@ function Trail({ track, state, go }) {
   );
 }
 export function Home({ state, go, wide, stats }) {
+  const { C, s } = useTheme();
   const { width } = useWindowDimensions();
   const preferred = tracks.find((t) => t.lessons.some((l) => l.id === state.lastLesson));
   const current = (preferred && nextLesson(state, preferred.lessons)) || nextLesson(state);
@@ -153,7 +164,7 @@ export function Home({ state, go, wide, stats }) {
                 {current ? 'TRILHA 0' + (tracks.indexOf(track) + 1) : 'REVISÃO'}
               </T>
             </View>
-            <H size={big ? 42 : tiny ? 24 : 29} color="white">
+            <H size={big ? 42 : tiny ? 24 : 29} color="white" style={{ maxWidth: '72%' }}>
               {track.title.replace(' ', '\n')}
             </H>
             <T color="#F5EDFF" size={big ? 17 : 14} weight="bold">
@@ -192,7 +203,7 @@ export function Home({ state, go, wide, stats }) {
           </Tap>
         </View>
         <View style={wide ? { flexDirection: 'row', gap: 14 } : { gap: 11 }}>
-          {tracks.map((t) => (
+          {[track, ...tracks.filter((t) => t !== track)].slice(0, 3).map((t) => (
             <View key={t.image} style={wide ? s.fill : null}>
               <Trail state={state} go={go} track={t} />
             </View>
@@ -202,6 +213,12 @@ export function Home({ state, go, wide, stats }) {
       {!wide && <Daily state={state} go={go} />}
       <View style={{ gap: 13 }}>
         <H>Na prática</H>
+        <Row
+          image="journal"
+          label="Meu diário de investimentos"
+          description="Organize seus aportes e relembre suas decisões"
+          onPress={() => go('journal')}
+        />
         <View style={{ flexDirection: wide ? 'row' : 'column', gap: 12 }}>
           <Row
             style={wide ? s.fill : null}
@@ -223,6 +240,12 @@ export function Home({ state, go, wide, stats }) {
   );
 }
 export function Learn({ state, go, stats }) {
+  const [query, setQuery] = useState('');
+  const term = normalizeSearch(query.trim());
+  const results = term
+    ? lessons.filter((l) => normalizeSearch([l.title, l.story, getTrack(l).title].join(' ')).includes(term))
+    : [];
+  const { C, s } = useTheme();
   return (
     <>
       <H size={29}>Aprender</H>
@@ -235,9 +258,27 @@ export function Learn({ state, go, stats }) {
         </View>
         <Bar value={stats.count / lessons.length} />
       </View>
-      {tracks.map((track) => (
-        <Trail key={track.image} {...{ track, state, go }} />
-      ))}
+      <Field
+        label="Buscar lição"
+        testID="lesson-search"
+        keyboardType="default"
+        maxLength={60}
+        placeholder="Ex. CDB, ETF ou inflação"
+        value={query}
+        onChangeText={setQuery}
+      />
+      {term && !results.length && <Body>Nenhuma lição encontrada. Tente outra palavra.</Body>}
+      {term
+        ? results.map((l) => (
+            <Row
+              key={l.id}
+              label={l.title}
+              image={getTrack(l).image}
+              description={getTrack(l).title}
+              onPress={() => go('lesson', { lesson: l })}
+            />
+          ))
+        : tracks.map((track) => <Trail key={track.image} {...{ track, state, go }} />)}
       <H>Para consultar</H>
       <Row
         label="Guia de investimentos"
@@ -250,9 +291,10 @@ export function Learn({ state, go, stats }) {
   );
 }
 export function Track({ track, state, go }) {
+  const { C, s } = useTheme();
   return (
     <>
-      <View style={[s.card, s.row, { backgroundColor: track.light }]}>
+      <View style={[s.card, s.row, { backgroundColor: C.dark ? C.soft : track.light }]}>
         <Pic name={track.image} size={77} />
         <View style={s.fill}>
           <H>{track.title}</H>
@@ -274,6 +316,7 @@ export function Track({ track, state, go }) {
   );
 }
 export function Lesson({ state, commit, go, lesson, daily, revealAnswer }) {
+  const { C, s } = useTheme();
   const [choice, choose] = useState(null),
     [won, setWon] = useState(false);
   const answered = choice !== null,
@@ -295,7 +338,7 @@ export function Lesson({ state, commit, go, lesson, daily, revealAnswer }) {
       <View style={s.row}>
         <Pic name={track.image} size={46} />
         <View style={s.fill}>
-          <T weight="black" color={track.color} size={15}>
+          <T weight="black" color={C.dark ? C.purple : track.color} size={15}>
             {daily ? 'Desafio do dia' : track.title}
           </T>
           <Body size={14}>
@@ -323,16 +366,16 @@ export function Lesson({ state, commit, go, lesson, daily, revealAnswer }) {
                 s.card,
                 s.row,
                 { padding: 13 },
-                selected && { borderColor: color, backgroundColor: correct ? '#E4FAF1' : '#FFEEF1' },
+                selected && { borderColor: color, backgroundColor: correct ? C.ok : C.danger },
               ]}
             >
               <View
                 style={[
                   s.center,
-                  { width: 32, height: 32, borderRadius: 11, backgroundColor: selected ? color : '#F1EDFF' },
+                  { width: 32, height: 32, borderRadius: 11, backgroundColor: selected ? color : C.soft },
                 ]}
               >
-                <T weight="black" color={selected ? '#FFF' : C.deep}>
+                <T weight="black" color={selected ? (C.dark ? '#121221' : '#FFF') : C.deep}>
                   {selected ? (correct ? '✓' : '×') : 'ABC'[i]}
                 </T>
               </View>
@@ -347,7 +390,7 @@ export function Lesson({ state, commit, go, lesson, daily, revealAnswer }) {
         <Entrance
           style={[
             s.card,
-            { backgroundColor: correct ? '#E3FBF2' : '#FFF3DB', borderColor: correct ? '#A5E6D0' : '#F3D5A0' },
+            { backgroundColor: correct ? C.ok : C.warm, borderColor: correct ? C.okLine : C.warmLine },
           ]}
         >
           {correct && (
@@ -355,7 +398,7 @@ export function Lesson({ state, commit, go, lesson, daily, revealAnswer }) {
               <Pic name={won ? 'chest' : 'trophy'} size={66} />
             </Float>
           )}
-          <H accessibilityLiveRegion="polite" size={20} color={correct ? C.green : '#89470C'}>
+          <H accessibilityLiveRegion="polite" size={20} color={correct ? C.green : C.amber}>
             {correct ? (won ? 'Acertou! +30 XP' : 'Acertou de novo!') : 'Quase! Vamos rever?'}
           </H>
           <Body>{lesson.reason}</Body>
@@ -401,6 +444,7 @@ export function Guides({ go }) {
   );
 }
 export function Guide({ typeKey, go }) {
+  const { s } = useTheme();
   const guide = INVESTMENT_GUIDE[typeKey];
   return (
     <>
@@ -429,6 +473,7 @@ export function Guide({ typeKey, go }) {
   );
 }
 export function Sources() {
+  const { s } = useTheme();
   return (
     <>
       <H size={27}>Fontes e leituras</H>

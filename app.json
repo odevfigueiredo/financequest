@@ -2,7 +2,7 @@
   "expo": {
     "name": "FinanceQuest",
     "slug": "finance-quest",
-    "version": "2.0.0",
+    "version": "1.0.0",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -11,9 +11,10 @@
     },
     "android": {
       "package": "br.com.figueiredomotion.financequest",
-      "versionCode": 2,
+      "versionCode": 3,
       "allowBackup": false,
       "adaptiveIcon": {
+        "monochromeImage": "./assets/monochrome.png",
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#632ED1"
       },

@@ -16,9 +16,9 @@ import {
 const form = { currency: 'BRL', input: '10,50', typeKey: 'cdb' };
 const first = lessons[0],
   date = new Date(2026, 11, 31, 23);
-test('16 situações com alternativa correta, justificativa, ação e leitura', () => {
-  assert.equal(tracks.length, 3);
-  assert.equal(new Set(lessons.map((l) => l.id)).size, 16);
+test('36 situações com alternativa correta, justificativa, ação e leitura', () => {
+  assert.equal(tracks.length, 8);
+  assert.equal(new Set(lessons.map((l) => l.id)).size, 36);
   for (const l of lessons) {
     assert.equal(new Set(l.options).size, 3);
     assert.ok(l.options[l.correct] && l.story && l.reason && l.action);
@@ -40,7 +40,7 @@ test('as lições bastam para completar a coleção e o curso', () => {
   assert.equal(progress(state).xp, lessons.length * lessonXP);
   assert.equal(getOwnedItems(state.inventory).length, ITEM_LIBRARY.length);
   assert.equal(nextLesson(state), undefined);
-  assert.equal(progress(state).level.level, 2);
+  assert.equal(progress(state).level.level, 3);
 });
 test('sequência por dia local atravessa a virada do ano', () => {
   const a = learn(restore(), first.id, first.correct, date);

@@ -291,7 +291,7 @@ export function calculateDropChances(amount = 0, itemDropMultiplier = 1) {
     const rarityBoost =
       rarity === 'comum'
         ? Math.max(10, meta.baseWeight - amountBoost * 7)
-        : meta.baseWeight * (1 + amountBoost * (rarity === 'artefato' ? 0.9 : 0.55));
+        : meta.baseWeight * (1 + amountBoost * (rarity === 'magnata' ? 0.9 : 0.55));
     const weight = unlocked ? Math.max(0.5, rarityBoost * itemDropMultiplier) : 0;
     return { rarity, weight };
   });
@@ -663,7 +663,7 @@ function metricValue(metric, context) {
     case 'inventoryCount':
       return ownedItems.length;
     case 'artifactCount':
-      return ownedItems.filter((item) => item.rarity === 'artefato').length;
+      return ownedItems.filter((item) => item.rarity === 'magnata').length;
     case 'exportCount':
       return context.exportCount || 0;
     default:
